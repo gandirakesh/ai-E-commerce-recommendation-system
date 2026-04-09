@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="GlamAI is a virtual makeup try-on experience with real-time face tracking and AI-powered beauty analysis."
+    />
+    <meta name="theme-color" content="#080808" />
+    <meta property="og:title" content="GlamAI - Virtual Makeup Try-On" />
+    <meta
+      property="og:description"
+      content="Try on lipstick shades in real time and explore AI-powered beauty analysis with GlamAI."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="GlamAI - Virtual Makeup Try-On" />
+    <meta
+      name="twitter:description"
+      content="Real-time virtual makeup try-on with AI-powered beauty analysis."
+    />
+    <title>GlamAI — Virtual Makeup Try-On</title>
+    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body { background: #080808; color: #f0ebe8; font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+
+      #custom-cursor {
+        width: 10px; height: 10px;
+        background: #e8a598;
+        border-radius: 50%;
+        position: fixed; top: 0; left: 0;
+        pointer-events: none;
+        z-index: 99999;
+        mix-blend-mode: difference;
+        will-change: transform;
+      }
+      #cursor-ring {
+        width: 38px; height: 38px;
+        border: 1.5px solid rgba(232,165,152,0.5);
+        border-radius: 50%;
+        position: fixed; top: 0; left: 0;
+        pointer-events: none;
+        z-index: 99998;
+        will-change: transform;
+        transition: width 0.4s cubic-bezier(0.16,1,0.3,1),
+                    height 0.4s cubic-bezier(0.16,1,0.3,1),
+                    border-color 0.3s ease;
+      }
+      #cursor-ring.expand { width: 56px; height: 56px; border-color: rgba(232,165,152,1); }
+
+      @media (hover: hover) and (pointer: fine) {
+        html, body, button, a, [data-hover] {
+          cursor: none !important;
+        }
+      }
+
+      @media (hover: none), (pointer: coarse) {
+        #custom-cursor,
+        #cursor-ring {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run GlamAI.</noscript>
+    <div id="custom-cursor"></div>
+    <div id="cursor-ring"></div>
+    <div id="root"></div>
+    <script>
+      const dot  = document.getElementById('custom-cursor');
+      const ring = document.getElementById('cursor-ring');
+      let mx=0, my=0, rx=0, ry=0;
+      const canUseCustomCursor = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      if (!canUseCustomCursor) {
+        dot.style.display = 'none';
+        ring.style.display = 'none';
+      }
+
+      if (canUseCustomCursor) {
+        document.addEventListener('mousemove', e => {
+          mx = e.clientX; my = e.clientY;
+          dot.style.transform = `translate(${mx-5}px,${my-5}px)`;
+        });
+
+        (function loop() {
+          rx += (mx - rx - 19) * 0.10;
+          ry += (my - ry - 19) * 0.10;
+          ring.style.transform = `translate(${rx}px,${ry}px)`;
+          requestAnimationFrame(loop);
+        })();
+
+        document.addEventListener('mouseover', e => {
+          if (e.target.closest('button,a,input,[data-hover]'))
+            ring.classList.add('expand');
+        });
+        document.addEventListener('mouseout', e => {
+          if (e.target.closest('button,a,input,[data-hover]'))
+            ring.classList.remove('expand');
+        });
+      }
+    </script>
+  </body>
+</html>
